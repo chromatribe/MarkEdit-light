@@ -38,15 +38,19 @@ final class EditorReusePool {
 
   /// All editors, whether with or without a visible window.
   func viewControllers() -> [EditorViewController] {
-    let windows = NSApp.windows.compactMap {
-      $0 as? EditorWindow
+    var controllers = [EditorViewController]()
+
+    for case let window as EditorWindow in NSApp.windows {
+      if let controller = window.contentViewController as? EditorViewController, controller !== preloadedController {
+        controllers.append(controller)
+      }
     }
 
-    let controllers = windows.compactMap {
-      $0.contentViewController as? EditorViewController
+    if let preloadedController {
+      controllers.append(preloadedController)
     }
 
-    return controllers.filter { $0 !== preloadedController } + [preloadedController].compactMap { $0 }
+    return controllers
   }
 
   // MARK: - Private
