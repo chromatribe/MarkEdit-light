@@ -46,8 +46,10 @@ extension EditorViewController {
 
     // Also update windows that inherit appearance from the editor
     completionContext.appearance = resolvedAppearance
-    NSApp.windows.compactMap { $0 as? GotoLineWindow }.forEach {
-      $0.appearance = resolvedAppearance
+    for window in NSApp.windows {
+      if let window = window as? GotoLineWindow {
+        window.appearance = resolvedAppearance
+      }
     }
   }
 
