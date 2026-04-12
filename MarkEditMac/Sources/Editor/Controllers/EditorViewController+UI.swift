@@ -351,9 +351,9 @@ extension EditorViewController {
       $0 as? UserDefinedMenuItem
     }
 
-    items.forEach { item in
+    for item in items {
       guard let stateGetterID = item.stateGetterID else {
-        return
+        continue
       }
 
       Task {
@@ -375,10 +375,8 @@ extension EditorViewController {
     }
 
     // Remove existing ones, always recreate a new item
-    (menu.items.filter {
-      $0.identifier?.rawValue.hasPrefix(EditorMenuItem.uniquePrefix) == true
-    }).forEach {
-      menu.removeItem($0)
+    for item in menu.items where item.identifier?.rawValue.hasPrefix(EditorMenuItem.uniquePrefix) == true {
+      menu.removeItem(item)
     }
 
     for spec in userDefinedMenuItems {
@@ -655,8 +653,8 @@ private extension EditorViewController {
     handler: @escaping (String, ((Result<Void, WKWebView.InvokeError>) -> Void)?) -> Void
   ) -> NSMenu {
     let menu = NSMenu()
-    items.map { createMenuItem(spec: $0, handler: handler) }.forEach {
-      menu.addItem($0)
+    for item in items {
+      menu.addItem(createMenuItem(spec: item, handler: handler))
     }
 
     menu.delegate = self
