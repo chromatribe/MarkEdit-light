@@ -43,11 +43,10 @@ export function adjustActiveLineGutter() {
     return;
   }
 
-  const gutterElement = [...document.querySelectorAll('.cm-lineNumbers .cm-gutterElement')].find((element: Element) => {
-    return Number(element.textContent) === lineNumber;
-  }) as HTMLElement | null;
+  // Use CodeMirror's built-in class for the active line gutter instead of querying all
+  const gutterElement = document.querySelector('.cm-activeLineGutter') as HTMLElement | null;
 
-  if (gutterElement !== null) {
+  if (gutterElement !== null && Number(gutterElement.textContent) === lineNumber) {
     const height = lineElement.getBoundingClientRect().height;
     gutterElement.style.height = `${height}px`;
   }
@@ -84,9 +83,14 @@ function findGutter(elements: HTMLElement[], anchor: DOMRect) {
 }
 
 function queryGutters(selector: string) {
-  const elements = [...document.querySelectorAll(selector)] as HTMLElement[];
-  elements.forEach(element => element.style.paddingTop = '');
-  return elements;
+  const elements = document.querySelectorAll(selector);
+  const result: HTMLElement[] = [];
+  elements.forEach(element => {
+    const el = element as HTMLElement;
+    el.style.paddingTop = '';
+    result.push(el);
+  });
+  return result;
 }
 
 function adjustGutter(element: HTMLElement | undefined, targetFontSize: string) {
