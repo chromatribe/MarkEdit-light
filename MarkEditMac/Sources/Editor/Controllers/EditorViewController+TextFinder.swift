@@ -15,7 +15,7 @@ extension EditorViewController {
     explicitly: Bool = false,
     startsEditing: Bool = true
   ) {
-    guard !hasUnfinishedAnimations else {
+    guard !state.hasUnfinishedAnimations else {
       return
     }
 
@@ -24,7 +24,7 @@ extension EditorViewController {
       removeFloatingUIElements()
 
       // Open the find panel with a query update from other apps
-      if findPanel.mode == .hidden && nativeSearchQueryChanged {
+      if findPanel.mode == .hidden && state.nativeSearchQueryChanged {
         updateTextFinderQuery()
       }
 
@@ -66,7 +66,7 @@ extension EditorViewController {
       return
     }
 
-    hasUnfinishedAnimations = true
+    state.hasUnfinishedAnimations = true
     findPanel.mode = mode
     findPanel.resetMenu()
 
@@ -97,7 +97,7 @@ extension EditorViewController {
       layoutPanels(animated: true)
       layoutWebView(animated: true)
     } completionHandler: {
-      self.hasUnfinishedAnimations = false
+      self.state.hasUnfinishedAnimations = false
 
       // Must leverage isHidden to control the visibility,
       // because alpha = 0 still tracks mouse and visible to VoiceOver.
@@ -153,7 +153,7 @@ extension EditorViewController {
     updateSearchCounter()
 
     if AppRuntimeConfig.nativeSearchQuerySync {
-      nativeSearchQueryChanged = false
+      state.nativeSearchQueryChanged = false
       NSPasteboard.find.string = searchTerm
     }
   }
@@ -165,7 +165,7 @@ extension EditorViewController {
 
     findPanel.searchField.stringValue = query
     findPanel.searchField.selectAll()
-    nativeSearchQueryChanged = true
+    state.nativeSearchQueryChanged = true
 
     if findPanel.isFirstResponder {
       updateTextFinderQuery()
@@ -284,7 +284,7 @@ private extension EditorViewController {
   }
 
   func navigateFindResults(backwards: Bool) async {
-    guard !nativeSearchQueryChanged else {
+    guard !state.nativeSearchQueryChanged else {
       return updateTextFinderQuery()
     }
 

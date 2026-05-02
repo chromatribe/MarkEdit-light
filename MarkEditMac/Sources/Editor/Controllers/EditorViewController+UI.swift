@@ -294,7 +294,7 @@ extension EditorViewController {
     // WebKit doesn't update hover state reliably, e.g., "mouseup" outside the window,
     // propagate a native event to help update the UI.
     let mouseExitedWindow = !trackingRect.contains(event.locationInWindow)
-    if mouseExitedWindow != self.mouseExitedWindow && AppPreferences.Editor.showLineNumbers {
+    if mouseExitedWindow != self.state.mouseExitedWindow && AppPreferences.Editor.showLineNumbers {
       let clientX = event.locationInWindow.x
       let clientY = event.locationInWindow.y
 
@@ -302,7 +302,7 @@ extension EditorViewController {
         bridge.core.handleMouseExited(clientX: clientX, clientY: clientY)
       }
 
-      self.mouseExitedWindow = mouseExitedWindow
+      self.state.mouseExitedWindow = mouseExitedWindow
     }
   }
 

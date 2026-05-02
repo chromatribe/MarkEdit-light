@@ -55,7 +55,7 @@ extension EditorViewController: EditorWebViewActionDelegate {
 
   func editorWebViewResignFirstResponder(_ webView: EditorWebView) {
     // resignFirstResponder is called when webView.isHidden = true
-    guard hasFinishedLoading && !webView.isHidden else {
+    guard state.hasFinishedLoading && !webView.isHidden else {
       return
     }
 
@@ -103,7 +103,7 @@ extension EditorViewController: EditorWebViewActionDelegate {
 
 extension EditorViewController: EditorModuleCoreDelegate {
   func editorCoreWindowDidLoad(_ sender: EditorModuleCore) {
-    hasFinishedLoading = true
+    state.hasFinishedLoading = true
     resetEditor()
   }
 
@@ -183,7 +183,7 @@ extension EditorViewController: EditorModuleCoreDelegate {
     }
 
     // The content is edited once contentEdited is true, it cannot go back
-    hasBeenEdited = hasBeenEdited || contentEdited
+    state.hasBeenEdited = state.hasBeenEdited || contentEdited
     if contentEdited {
       document?.isOutdated = true
 
@@ -195,9 +195,9 @@ extension EditorViewController: EditorModuleCoreDelegate {
 
     // Only update the dirty state when it's edited,
     // the app can launch with an unsaved state (e.g., force quit), it should remain dirty.
-    if hasBeenEdited {
+    if state.hasBeenEdited {
       // The content is always dirty if it was edited as a temporary document
-      document?.markContentDirty(isDirty || (hasBeenEdited && document?.fileURL == nil))
+      document?.markContentDirty(isDirty || (state.hasBeenEdited && document?.fileURL == nil))
     }
   }
 
