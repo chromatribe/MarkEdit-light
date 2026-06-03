@@ -244,7 +244,13 @@ function prepareNavigation(search: string) {
 
 function performFindCommand(command: Command, term: string, direction: 'forward' | 'backward') {
   prepareNavigation(term);
-  const matches = [...document.querySelectorAll('.cm-searchMatch')].filter(node => isElementVisible(node));
+  const allMatches = document.querySelectorAll('.cm-searchMatch');
+  const matches: Element[] = [];
+  allMatches.forEach(node => {
+    if (isElementVisible(node)) {
+      matches.push(node);
+    }
+  });
   const index = matches.findIndex(node => node.classList.contains('cm-searchMatch-selected'));
   const boundary = direction === 'backward' ? 0 : (matches.length - 1);
   const result = command(window.editor);

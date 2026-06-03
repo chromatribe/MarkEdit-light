@@ -334,24 +334,21 @@ extension EditorViewController {
 
   @discardableResult
   func removePresentedPopovers(contentClass: AnyClass) -> Bool {
-    guard let presented = presentedViewControllers?.filter({ $0.isKind(of: contentClass) }) else {
+    guard let presentedViewControllers, !presentedViewControllers.isEmpty else {
       return false
     }
 
-    guard !presented.isEmpty else {
-      return false
+    var didRemove = false
+    for viewController in presentedViewControllers where viewController.isKind(of: contentClass) {
+      dismiss(viewController)
+      didRemove = true
     }
 
-    presented.forEach { dismiss($0) }
-    return true
+    return didRemove
   }
 
   func updateUserDefinedMenus(_ menu: NSMenu) {
-    let items = menu.items.compactMap {
-      $0 as? UserDefinedMenuItem
-    }
-
-    for item in items {
+    for case let item as UserDefinedMenuItem in menu.items {
       guard let stateGetterID = item.stateGetterID else {
         continue
       }
@@ -395,10 +392,6 @@ extension EditorViewController {
   }
 
   func resetCustomToolbarItems() {
-    let toolbarItems = view.window?.toolbar?.items.compactMap {
-      $0 as? NSMenuToolbarItem
-    }
-
     let specsDict: [String: WebMenuItem] = Dictionary(
       uniqueKeysWithValues: userDefinedMenuItems.compactMap {
         guard let title = $0.item.title else {
@@ -409,9 +402,11 @@ extension EditorViewController {
       }
     )
 
-    toolbarItems?.forEach { toolbarItem in
+    guard let items = view.window?.toolbar?.items else { return }
+
+    for case let toolbarItem as NSMenuToolbarItem in items {
       guard let title = customItem(with: toolbarItem.itemIdentifier)?.menuName else {
-        return
+        continue
       }
 
       if let spec = specsDict[title] {
