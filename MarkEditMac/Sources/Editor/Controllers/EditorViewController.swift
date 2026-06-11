@@ -13,6 +13,7 @@ import Statistics
 import TextCompletion
 
 final class EditorViewController: NSViewController {
+  lazy var toolbarManager = EditorToolbarManager(editorViewController: self)
   var hasFinishedLoading = false
   var hasUnfinishedAnimations = false
   var hasBeenEdited = false

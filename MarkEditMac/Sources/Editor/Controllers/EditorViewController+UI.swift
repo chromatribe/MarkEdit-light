@@ -119,7 +119,7 @@ extension EditorViewController {
   func configureToolbar() {
     let toolbar = NSToolbar(identifier: "EditorToolbar")
     toolbar.displayMode = .iconOnly
-    toolbar.delegate = self
+    toolbar.delegate = toolbarManager
     toolbar.allowsUserCustomization = true
     toolbar.autosavesConfiguration = true
 
