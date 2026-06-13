@@ -1,23 +1,29 @@
 //
-//  EditorViewController+Toolbar.swift
+//  EditorToolbarManager.swift
 //  MarkEditMac
-//
-//  Created by cyan on 1/13/23.
 //
 
 import AppKit
 import MarkEditKit
 
-extension EditorViewController {
+@MainActor
+final class EditorToolbarManager: NSObject, NSToolbarDelegate, NSToolbarItemValidation, NSSharingServicePickerToolbarItemDelegate {
+  weak var editorViewController: EditorViewController?
+
+  init(editorViewController: EditorViewController) {
+    self.editorViewController = editorViewController
+    super.init()
+  }
+
   var tableOfContentsMenuButton: NSPopUpButton? {
-    view.window?.popUpButton(with: Constants.tableOfContentsMenuIdentifier)
+    editorViewController?.view.window?.popUpButton(with: Constants.tableOfContentsMenuIdentifier)
   }
 
   var statisticsSourceView: NSView? {
     // Present the popover relative to the toolbar item
-    view.window?.toolbarButton(with: statisticsItem.itemIdentifier) ??
+    editorViewController?.view.window?.toolbarButton(with: statisticsItem.itemIdentifier) ??
     // Present the popover relative to the document title view
-    view.window?.toolbarTitleView
+    editorViewController?.view.window?.toolbarTitleView
   }
 
   private enum Constants {
@@ -42,8 +48,8 @@ extension EditorViewController {
   }
 
   func showTableOfContentsMenu() {
-    bridge.core.handleFocusLost()
-    presentedPopover?.close()
+    editorViewController?.bridge.core.handleFocusLost()
+    editorViewController?.presentedPopover?.close()
 
     // Pop up the menu relative to the toolbar item
     if let tableOfContentsMenuButton {
@@ -54,7 +60,7 @@ extension EditorViewController {
 
     // Pop up the menu relative to the document title view
     if let menu = (tableOfContentsItem as? NSMenuToolbarItem)?.menu,
-       let sourceView = view.window?.toolbarTitleView {
+       let sourceView = editorViewController?.view.window?.toolbarTitleView {
       menu.popUp(
         positioning: nil,
         at: CGPoint(x: sourceView.bounds.minX, y: sourceView.bounds.maxY + 15),
@@ -69,11 +75,9 @@ extension EditorViewController {
       $0.identifier.rawValue == identifier.rawValue
     }
   }
-}
 
-// MARK: - NSToolbarDelegate
+  // MARK: - NSToolbarDelegate
 
-extension EditorViewController: NSToolbarDelegate {
   func toolbar(_ toolbar: NSToolbar, itemForItemIdentifier itemIdentifier: NSToolbarItem.Identifier, willBeInsertedIntoToolbar flag: Bool) -> NSToolbarItem? {
     let item: NSToolbarItem? = {
       switch itemIdentifier {
@@ -124,34 +128,28 @@ extension EditorViewController: NSToolbarDelegate {
       $0.identifier
     }
   }
-}
 
-// MARK: - NSToolbarItemValidation
+  // MARK: - NSToolbarItemValidation
 
-extension EditorViewController: NSToolbarItemValidation {
   func validateToolbarItem(_ item: NSToolbarItem) -> Bool {
     true
   }
-}
 
-// MARK: - NSSharingServicePickerToolbarItemDelegate
+  // MARK: - NSSharingServicePickerToolbarItemDelegate
 
-extension EditorViewController: NSSharingServicePickerToolbarItemDelegate {
   func items(for pickerToolbarItem: NSSharingServicePickerToolbarItem) -> [Any] {
-    guard let document else {
+    guard let document = editorViewController?.document else {
       return []
     }
 
     return [document]
   }
-}
 
-// MARK: - Private
+  // MARK: - Private Toolbar Items
 
-private extension EditorViewController {
-  var tableOfContentsItem: NSToolbarItem {
+  private var tableOfContentsItem: NSToolbarItem {
     let menu = NSMenu()
-    menu.delegate = self
+    menu.delegate = editorViewController
     menu.identifier = Constants.tableOfContentsMenuIdentifier
     menu.minimumWidth = Constants.tableOfContentsMinimumWidth
 
@@ -164,41 +162,41 @@ private extension EditorViewController {
     return .with(identifier: .tableOfContents, menu: menu)
   }
 
-  var formatHeadersItem: NSToolbarItem {
+  private var formatHeadersItem: NSToolbarItem {
     .with(identifier: .formatHeaders, menu: NSApp.appDelegate?.formatHeadersMenu?.copiedMenu)
   }
 
-  var toggleBoldItem: NSToolbarItem {
+  private var toggleBoldItem: NSToolbarItem {
     .with(identifier: .toggleBold, iconSize: Constants.normalizedButtonSize) { [weak self] in
-      self?.toggleBold(nil)
+      self?.editorViewController?.toggleBold(nil)
     }
   }
 
-  var toggleItalicItem: NSToolbarItem {
+  private var toggleItalicItem: NSToolbarItem {
     .with(identifier: .toggleItalic, iconSize: Constants.normalizedButtonSize) { [weak self] in
-      self?.toggleItalic(nil)
+      self?.editorViewController?.toggleItalic(nil)
     }
   }
 
-  var toggleStrikethroughItem: NSToolbarItem {
+  private var toggleStrikethroughItem: NSToolbarItem {
     .with(identifier: .toggleStrikethrough, iconSize: Constants.normalizedButtonSize) { [weak self] in
-      self?.toggleStrikethrough(nil)
+      self?.editorViewController?.toggleStrikethrough(nil)
     }
   }
 
-  var insertLinkItem: NSToolbarItem {
+  private var insertLinkItem: NSToolbarItem {
     .with(identifier: .insertLink) { [weak self] in
-      self?.insertLink(nil)
+      self?.editorViewController?.insertLink(nil)
     }
   }
 
-  var insertImageItem: NSToolbarItem {
+  private var insertImageItem: NSToolbarItem {
     .with(identifier: .insertImage) { [weak self] in
-      self?.insertImage(nil)
+      self?.editorViewController?.insertImage(nil)
     }
   }
 
-  var toggleListItem: NSToolbarItem {
+  private var toggleListItem: NSToolbarItem {
     let menu = NSMenu()
     menu.items = [
       NSApp.appDelegate?.formatBulletItem,
@@ -209,25 +207,25 @@ private extension EditorViewController {
     return .with(identifier: .toggleList, menu: menu)
   }
 
-  var toggleBlockquoteItem: NSToolbarItem {
+  private var toggleBlockquoteItem: NSToolbarItem {
     .with(identifier: .toggleBlockquote) { [weak self] in
-      self?.toggleBlockquote(nil)
+      self?.editorViewController?.toggleBlockquote(nil)
     }
   }
 
-  var horizontalRuleItem: NSToolbarItem {
+  private var horizontalRuleItem: NSToolbarItem {
     .with(identifier: .horizontalRule) { [weak self] in
-      self?.insertHorizontalRule(nil)
+      self?.editorViewController?.insertHorizontalRule(nil)
     }
   }
 
-  var insertTableItem: NSToolbarItem {
+  private var insertTableItem: NSToolbarItem {
     .with(identifier: .insertTable) { [weak self] in
-      self?.insertTable(nil)
+      self?.editorViewController?.insertTable(nil)
     }
   }
 
-  var insertCodeItem: NSToolbarItem {
+  private var insertCodeItem: NSToolbarItem {
     let menu = NSMenu()
     menu.items = [
       NSApp.appDelegate?.formatCodeItem,
@@ -239,17 +237,17 @@ private extension EditorViewController {
     return .with(identifier: .insertCode, menu: menu)
   }
 
-  var textFormatItem: NSToolbarItem {
+  private var textFormatItem: NSToolbarItem {
     .with(identifier: .textFormat, menu: NSApp.appDelegate?.textFormatMenu?.copiedMenu)
   }
 
-  var statisticsItem: NSToolbarItem {
+  private var statisticsItem: NSToolbarItem {
     .with(identifier: .statistics) { [weak self] in
-      self?.toggleStatisticsPopover(sourceView: self?.statisticsSourceView)
+      self?.editorViewController?.toggleStatisticsPopover(sourceView: self?.statisticsSourceView)
     }
   }
 
-  var shareDocumentItem: NSToolbarItem {
+  private var shareDocumentItem: NSToolbarItem {
     let item = NSSharingServicePickerToolbarItem(itemIdentifier: .shareDocument)
     item.toolTip = Localized.Toolbar.shareDocument
     item.image = NSImage(systemSymbolName: Icons.squareAndArrowUp, accessibilityDescription: Localized.Toolbar.shareDocument)
@@ -257,11 +255,11 @@ private extension EditorViewController {
     return item
   }
 
-  var copyPandocCommandItem: NSToolbarItem {
+  private var copyPandocCommandItem: NSToolbarItem {
     .with(identifier: .copyPandocCommand, menu: NSApp.appDelegate?.copyPandocCommandMenu?.copiedMenu)
   }
 
-  var writingToolsItem: NSToolbarItem? {
+  private var writingToolsItem: NSToolbarItem? {
     if #available(macOS 15.1, *), let menu = systemWritingToolsMenu {
       return .with(identifier: .writingTools, menu: menu.copiedMenu)
     } else {
@@ -269,19 +267,21 @@ private extension EditorViewController {
     }
   }
 
-  func updateTableOfContentsMenu(_ menu: NSMenu) {
+  private func updateTableOfContentsMenu(_ menu: NSMenu) {
     // Remove existing items, the first two are placeholders that we want to keep
     for (index, item) in menu.items.enumerated() where index > 1 {
       menu.removeItem(item)
     }
 
-    Task {
-      let tableOfContents = await tableOfContents
+    Task { [weak self] in
+      guard let self else { return }
+      let tableOfContents = await self.editorViewController?.tableOfContents
       let baseLevel = tableOfContents?.map { $0.level }.min() ?? 1
 
       tableOfContents?.forEach { info in
         let title = String(repeating: " ", count: (info.level - baseLevel) * 2) + info.title
         let item = menu.addItem(withTitle: title, action: #selector(self.gotoHeader(_:)))
+        item.target = self
         item.representedObject = info
         item.setAccessibilityLabel(title)
         item.setAccessibilityValue(info.level)
@@ -307,13 +307,13 @@ private extension EditorViewController {
     }
   }
 
-  @objc func gotoHeader(_ sender: NSMenuItem) {
+  @objc private func gotoHeader(_ sender: NSMenuItem) {
     guard let headingInfo = sender.representedObject as? HeadingInfo else {
       Logger.assertFail("Failed to get HeadingInfo from sender: \(sender)")
       return
     }
 
-    startTextEditing()
-    bridge.toc.gotoHeader(headingInfo: headingInfo)
+    editorViewController?.startTextEditing()
+    editorViewController?.bridge.toc.gotoHeader(headingInfo: headingInfo)
   }
 }

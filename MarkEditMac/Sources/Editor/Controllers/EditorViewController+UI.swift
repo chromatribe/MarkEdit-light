@@ -119,7 +119,7 @@ extension EditorViewController {
   func configureToolbar() {
     let toolbar = NSToolbar(identifier: "EditorToolbar")
     toolbar.displayMode = .iconOnly
-    toolbar.delegate = self
+    toolbar.delegate = toolbarManager
     toolbar.allowsUserCustomization = true
     toolbar.autosavesConfiguration = true
 
@@ -347,11 +347,7 @@ extension EditorViewController {
   }
 
   func updateUserDefinedMenus(_ menu: NSMenu) {
-    let items = menu.items.compactMap {
-      $0 as? UserDefinedMenuItem
-    }
-
-    for item in items {
+    for case let item as UserDefinedMenuItem in menu.items {
       guard let stateGetterID = item.stateGetterID else {
         continue
       }
@@ -395,10 +391,6 @@ extension EditorViewController {
   }
 
   func resetCustomToolbarItems() {
-    let toolbarItems = view.window?.toolbar?.items.compactMap {
-      $0 as? NSMenuToolbarItem
-    }
-
     let specsDict: [String: WebMenuItem] = Dictionary(
       uniqueKeysWithValues: userDefinedMenuItems.compactMap {
         guard let title = $0.item.title else {
@@ -409,9 +401,9 @@ extension EditorViewController {
       }
     )
 
-    toolbarItems?.forEach { toolbarItem in
-      guard let title = customItem(with: toolbarItem.itemIdentifier)?.menuName else {
-        return
+    for case let toolbarItem as NSMenuToolbarItem in view.window?.toolbar?.items ?? [] {
+      guard let title = toolbarManager.customItem(with: toolbarItem.itemIdentifier)?.menuName else {
+        continue
       }
 
       if let spec = specsDict[title] {
