@@ -4,3 +4,10 @@
 ## User settings
 xcuserdata/
 Local.xcconfig
+
+.cursor/*
+!.cursor/rules/
+!.cursor/rules/**
+.agents/*
+!.agents/rules/
+!.agents/rules/**
