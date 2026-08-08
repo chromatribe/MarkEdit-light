@@ -22,7 +22,9 @@
   <script type="module">
     import katex from "https://cdn.jsdelivr.net/npm/katex@0.16.44/dist/katex.min.mjs";
     const container = document.querySelector("#container");
-    container.innerHTML = katex.renderToString("{{DATA}}".code, { throwOnError: false, displayMode: true });
+    window.update = data => {
+      container.innerHTML = katex.renderToString(data.code, { throwOnError: false, displayMode: true });
+    };
   </script>
 </body>
 </html>

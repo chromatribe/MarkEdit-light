@@ -42,6 +42,14 @@ extension EditorViewController: WKUIDelegate {
   }
 }
 
+// MARK: - WKNavigationDelegate
+
+extension EditorViewController: WKNavigationDelegate {
+  func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+    recoverEditor()
+  }
+}
+
 // MARK: - EditorWebViewActionDelegate
 
 extension EditorViewController: EditorWebViewActionDelegate {

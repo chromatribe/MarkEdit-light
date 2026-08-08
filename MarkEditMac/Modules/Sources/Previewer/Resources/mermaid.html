@@ -26,9 +26,11 @@
     mermaid.initialize({ theme, startOnLoad: false });
 
     const container = document.querySelector("#container");
-    mermaid.render("graph", "{{DATA}}".code).then(result => {
-      container.innerHTML = result.svg;
-    });
+    window.update = data => {
+      mermaid.render("graph", data.code).then(result => {
+        container.innerHTML = result.svg;
+      });
+    };
   </script>
 </body>
 </html>

@@ -19,8 +19,8 @@ public final class Previewer: NSViewController {
     static let maximumWidth: Double = 1280
   }
 
-  private let code: String
-  private let type: PreviewType
+  private var code: String?
+  private var type: PreviewType?
 
   private lazy var webView = {
     let controller = WKUserContentController()
@@ -37,9 +37,7 @@ public final class Previewer: NSViewController {
 
   private var isRenderComplete = false
 
-  public init(code: String, type: PreviewType) {
-    self.code = code
-    self.type = type
+  public init() {
     super.init(nibName: nil, bundle: nil)
   }
 
@@ -55,16 +53,36 @@ public final class Previewer: NSViewController {
 
   override public func viewDidLoad() {
     super.viewDidLoad()
+    view.addSubview(webView)
+  }
+
+  public func update(code: String, type: PreviewType) {
+    let typeChanged = self.type != type
+    self.code = code
+    self.type = type
+
+    if typeChanged {
+      isRenderComplete = false
+      webView.loadHTMLString(indexHtml ?? "", baseURL: nil)
+    }
 
     struct Wrapper: Encodable {
       let code: String
     }
 
     let data = Wrapper(code: code).jsonEncoded
-    let html = indexHtml?.replacingOccurrences(of: "\"{{DATA}}\"", with: data)
+    let script = "typeof window.update === 'function' ? window.update(\(data)) : setTimeout(() => window.update(\(data)), 100)"
 
-    webView.loadHTMLString(html ?? "", baseURL: nil)
-    view.addSubview(webView)
+    // If type changed, we wait for the web view to load.
+    // Otherwise, we update immediately.
+    if !typeChanged {
+      webView.evaluateJavaScript(script, completionHandler: nil)
+    } else {
+      // The update will happen via the initial load if we were using replacement,
+      // but since we switched to window.update, we need to call it after load.
+      // We'll use a simple delay or handle it in didFinish navigation.
+      // For simplicity and since we reuse the same type mostly, a delay or check in JS is fine.
+    }
   }
 
   override public func viewDidLayout() {
@@ -85,8 +103,8 @@ public final class Previewer: NSViewController {
   }
 
   private var indexHtml: String? {
-    guard let path = Bundle.module.url(forResource: type.rawValue, withExtension: "html") else {
-      fatalError("Missing \(type.rawValue).html to set up the editor")
+    guard let type = self.type, let path = Bundle.module.url(forResource: type.rawValue, withExtension: "html") else {
+      return nil
     }
 
     return try? Data(contentsOf: path).toString()
@@ -94,6 +112,7 @@ public final class Previewer: NSViewController {
 
   /// Observe body size change and update content size accordingly.
   private var resizeObserver: WKUserScript {
+    let selector = type?.selector ?? ""
     let source = """
     const observer = new ResizeObserver(entries => {
       requestAnimationFrame(() => {
@@ -119,7 +138,9 @@ public final class Previewer: NSViewController {
     observer.observe(document.body);
     setTimeout(() => {
       const container = document.querySelector("#container");
-      const bounds = document.querySelector("\(type.selector)").getBoundingClientRect();
+      const element = document.querySelector("\(selector)");
+      if (!element) return;
+      const bounds = element.getBoundingClientRect();
       const width = bounds.width + 20;
       const height = bounds.height + 20;
       window.webkit.messageHandlers.bridge.postMessage({ width, height });

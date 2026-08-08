@@ -9,6 +9,7 @@ import AppKitControls
 import WebKit
 import MarkEditCore
 import MarkEditKit
+import Previewer
 import Statistics
 import TextCompletion
 
@@ -170,6 +171,7 @@ final class EditorViewController: NSViewController {
     webView.isInspectable = true
     webView.allowsMagnification = true
     webView.uiDelegate = self
+    webView.navigationDelegate = self
     webView.actionDelegate = self
 
     let theme = AppTheme.current.editorTheme
@@ -219,7 +221,12 @@ final class EditorViewController: NSViewController {
     }
   }()
 
+  private(set) lazy var previewer = Previewer()
+
   deinit {
+    writingToolsObservation?.invalidate()
+    safeAreaObservation?.invalidate()
+
     if let monitor = localEventMonitor {
       NSEvent.removeMonitor(monitor)
       localEventMonitor = nil
@@ -348,5 +355,23 @@ extension EditorViewController {
 
   func ensureWritingToolsSelectionRect() {
     bridge.writingTools.ensureSelectionRect()
+  }
+
+  func recoverEditor() {
+    Logger.log(.error, "Web process terminated, recovering...")
+
+    hasFinishedLoading = false
+    let theme = AppTheme.current.editorTheme
+
+    let html = [
+      AppPreferences.editorConfig(theme: theme).toHtml,
+      AppCustomization.editorStyle.fileContents,
+      AppCustomization.stylesDirectory.directoryContents.joined(separator: "\n"),
+    ].joined(separator: "\n\n")
+
+    webView.loadHTMLString(
+      html.replacingOccurrences(of: "\"{{USER_SETTINGS}}\"", with: AppRuntimeConfig.jsonLiteral),
+      baseURL: EditorWebView.baseURL
+    )
   }
 }

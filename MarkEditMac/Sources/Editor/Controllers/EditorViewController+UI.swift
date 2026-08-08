@@ -10,6 +10,7 @@ import AppKitControls
 import WebKit
 import MarkEditKit
 import Statistics
+import os
 
 extension EditorViewController {
   var contentRectOffset: Double {
@@ -84,10 +85,12 @@ extension EditorViewController {
     findPanel.isHidden = true
     replacePanel.isHidden = true
 
-    // Trigger an additional layout loop to correct view (find panels) positions
-    safeAreaObservation = view.observe(\.safeAreaInsets) { view, _ in
-      Task { @MainActor in
-        view.needsLayout = true
+    // Trigger an additional layout loop to correct view (find panels) positions.
+    // Use DispatchQueue.main.async instead of Task to minimize the timing gap between
+    // safeAreaInsets change and the next layout pass, reducing stale-frame risk.
+    safeAreaObservation = view.observe(\.safeAreaInsets) { [weak self] _, _ in
+      DispatchQueue.main.async {
+        self?.view.needsLayout = true
       }
     }
 
@@ -243,6 +246,11 @@ extension EditorViewController {
     // which results in sluggish animation.
     let height = contentHeight
     let offset = panelDividerRect.minY - height
+
+    #if DEBUG
+    let logger = Logger(subsystem: "MarkEdit_forked", category: "Layout")
+    logger.debug("layoutWebView: safeArea.top=\(self.view.safeAreaInsets.top) frame.y=\(offset + self.findPanelHeight) height=\(height)")
+    #endif
 
     webView.update(animated).frame = CGRect(
       x: 0,

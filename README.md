@@ -1,14 +1,12 @@
-<picture>
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MarkEdit-app/MarkEdit/main/Icon.png" width="96">
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MarkEdit-app/MarkEdit/main/Icon-dark.png" width="96">
-  <img src="./Icon.png" width="96">
-</picture>
 
-# MarkEdit
 
-[![](https://img.shields.io/badge/Platform-macOS_15.0+-blue?color=007bff)](https://github.com/MarkEdit-app/MarkEdit?tab=readme-ov-file#installation) [![](https://github.com/MarkEdit-app/MarkEdit/actions/workflows/build-and-test.yml/badge.svg?branch=main)](https://github.com/MarkEdit-app/MarkEdit/actions/workflows/build-and-test.yml)
+# MarkEdit_forked
 
-MarkEdit is a free and **open-source** Markdown editor, for macOS. It's just like _TextEdit_ on Mac but dedicated to `Markdown`.
+MarkEdit_forked は、[MarkEdit](https://github.com/MarkEdit-app/MarkEdit) をベースにしたコミュニティフォークです。
+
+ 
+
+MarkEdit is a free and **open-source** Markdown editor, for macOS. It's just like *TextEdit* on Mac but dedicated to `Markdown`.
 
 No bloat. Markdown editing done right in a 4 MB app that flies through million-line files.
 
@@ -16,16 +14,6 @@ No bloat. Markdown editing done right in a 4 MB app that flies through million-l
 > Discover our other free and open-source apps at [libremac.github.io](https://libremac.github.io/).
 >
 > Follow our Mastodon account [@MarkEditApp](https://mastodon.social/@MarkEditApp) for the latest updates.
-
-## Preview
-
-![Screenshots 01](/Screenshots/01.png)
-
-![Screenshots 02](/Screenshots/02.png)
-
-![Screenshots 03](/Screenshots/03.png)
-
-![Screenshots 04](/Screenshots/04.png)
 
 ## What makes MarkEdit different
 
@@ -43,9 +31,9 @@ Customization is built around CSS, JavaScript, and [CodeMirror extensions](https
 
 ## Installation
 
-Get `MarkEdit.dmg` from the <a href="https://github.com/MarkEdit-app/MarkEdit/releases/latest" target="_blank">latest release</a>, open it, and drag `MarkEdit.app` to `Applications`. Or install via [Homebrew](https://brew.sh/): `brew install --cask markedit`.
+Get `MarkEdit.dmg` from the [latest release](https://github.com/MarkEdit-app/MarkEdit/releases/latest), open it, and drag `MarkEdit.app` to `Applications`. Or install via [Homebrew](https://brew.sh/): `brew install --cask markedit`.
 
-<img src="./Screenshots/install.png" width="540" alt="Install MarkEdit">
+
 
 MarkEdit checks for updates automatically; you can also browse version history [here](https://github.com/MarkEdit-app/MarkEdit/releases).
 
@@ -66,5 +54,7 @@ For bugs, [open an issue](https://github.com/MarkEdit-app/MarkEdit/issues/new) o
 Please refer to the [wiki page](https://github.com/MarkEdit-app/MarkEdit/wiki/Development) for development instructions.
 
 ## Acknowledgments
+
+MarkEdit_forked は [MarkEdit](https://github.com/MarkEdit-app/MarkEdit) の素晴らしい成果に基づいています。元の作者である [MarkEdit-app](https://github.com/MarkEdit-app) に深く感謝いたします。
 
 Built on [CodeMirror 6](https://codemirror.net/), with [ts-gyb](https://github.com/microsoft/ts-gyb) for code generation.

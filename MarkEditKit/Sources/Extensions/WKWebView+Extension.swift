@@ -52,6 +52,7 @@ public extension WKWebView {
  */
 extension WKWebView {
   @frozen public enum InvokeError: Error {
+    case moduleNotFound(path: String)
     case unexpectedNil
     case decodeError
     case evaluateError(path: String, error: Error?)
@@ -65,7 +66,7 @@ extension WKWebView {
     completion: ((Result<Void, InvokeError>) -> Void)? = nil
   ) {
     let script = script(for: path, message: message)
-    evaluateJavaScript(script) { [weak self] _, error in
+    evaluateJavaScript(script) { [weak self] value, error in
       guard self != nil else {
         return
       }
@@ -73,6 +74,8 @@ extension WKWebView {
       if let error {
         Logger.log(.error, error.localizedDescription)
         completion?(.failure(.evaluateError(path: path, error: error)))
+      } else if let dict = value as? [String: Any], dict["error"] as? String == "ModuleNotFound" {
+        completion?(.failure(.moduleNotFound(path: path)))
       } else {
         completion?(.success(()))
       }
@@ -91,6 +94,10 @@ extension WKWebView {
     } catch {
       Logger.log(.error, error.localizedDescription)
       throw InvokeError.evaluateError(path: path, error: error)
+    }
+
+    if let dict = value as? [String: Any], dict["error"] as? String == "ModuleNotFound" {
+      throw InvokeError.moduleNotFound(path: path)
     }
 
     guard let value, !(value is NSNull) else {
@@ -122,6 +129,6 @@ private extension WKWebView {
 
   func script(for path: String, message: Encodable) -> String {
     let module = path.components(separatedBy: ".").first ?? "undefined"
-    return "typeof \(module) === 'object' ? \(path)(\(message.jsonEncoded)) : undefined"
+    return "typeof \(module) === 'object' ? \(path)(\(message.jsonEncoded)) : { error: 'ModuleNotFound' }"
   }
 }

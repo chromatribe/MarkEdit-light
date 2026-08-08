@@ -99,6 +99,10 @@ extension EditorViewController {
     } completionHandler: {
       self.hasUnfinishedAnimations = false
 
+      // Re-apply layout with the definitive safeAreaInsets after animation,
+      // preventing the stale-frame bug where the WebView drifts below the toolbar.
+      self.layoutWebView()
+
       // Must leverage isHidden to control the visibility,
       // because alpha = 0 still tracks mouse and visible to VoiceOver.
       if mode == .hidden {

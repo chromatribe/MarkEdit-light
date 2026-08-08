@@ -2,7 +2,7 @@ import { EditorView } from '@codemirror/view';
 import { EditorSelection } from '@codemirror/state';
 import { extensions } from './extensions';
 import { globalState, editingState } from './common/store';
-import { almostEqual, afterDomUpdate, getViewportScale, isReleaseMode } from './common/utils';
+import { almostEqual, afterDomUpdate, getViewportScale } from './common/utils';
 
 import hasSelection from './modules/selection/hasSelection';
 import replaceSelections from './modules/commands/replaceSelections';
@@ -12,9 +12,10 @@ import { setUp, setGutterHovered } from './styling/config';
 import { notifyBackgroundColor } from './styling/helper';
 import { loadTheme } from './styling/themes';
 import { recalculateTextMetrics } from './modules/config';
-import { getReadableContent } from './modules/lezer';
+import { logger } from './common/logger';
 import { getLineBreak, normalizeLineBreaks } from './modules/lineEndings';
 import { removeFrontMatter } from './modules/frontMatter';
+import { getReadableContent } from './modules/lezer';
 import { selectedMainText, scrollIntoView } from './modules/selection';
 import { markContentClean } from './modules/history';
 import { updateTextChecker } from './modules/textChecker';
@@ -89,9 +90,7 @@ export function resetEditor(initialContent: string) {
     // coordsAtPos ensures the line number height
     const caretPos = editor.state.selection.main.to;
     const coords = editor.coordsAtPos(caretPos);
-    if (!isReleaseMode) {
-      console.log('Ensuring line height', coords);
-    }
+    logger.debug('Ensuring line height', coords);
   };
 
   // Ensure twice, the first one is for initial launch,
@@ -298,21 +297,21 @@ function fixWebKitWheelIssues(scrollDOM: HTMLElement) {
   // however, it just works™.
   scrollDOM.addEventListener('wheel', () => { /* no-op */ });
 
-  // Dirty fix to a CodeMirror bug,
+  // Workaround to a CodeMirror bug,
   // dragging the scrollbar is super laggy because of unnecessary updates.
   //
-  // Better to fix CodeMirror at some point.
+  // This helps maintain a stable frame rate during scrollbar interaction.
   scrollDOM.addEventListener('mousedown', event => {
     const target = event.target as HTMLElement;
     const clientX = event.clientX;
-    const clientWidth = target.clientWidth;
     const scrollbarWidth = 15; // Just a random guess, not necessary to be precise
 
     const shouldPreventDefault = (() => {
       if (target.dir === 'rtl') {
         return clientX < scrollbarWidth;
       } else {
-        return clientX > clientWidth - scrollbarWidth;
+        // use offsetWidth to include scrollbar width if not using overlay scrollbars
+        return clientX > target.offsetWidth - scrollbarWidth;
       }
     })();
 

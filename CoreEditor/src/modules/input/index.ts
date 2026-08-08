@@ -170,11 +170,22 @@ export function observeChanges() {
       // getInfo() is consistent with the other fields captured in this update.
       const lineColumnState = selectedLineColumn();
       const notifyViewDidUpdate = () => {
+        const info = lineColumnState.getInfo();
+        const prev = storage.lastLineColumn;
+
+        // Skip if the selection info has not changed
+        if (!update.docChanged && info.lineNumber === prev?.lineNumber && 
+            info.columnText === prev.columnText && 
+            info.selectionText === prev.selectionText) {
+          return;
+        }
+
+        storage.lastLineColumn = info;
         window.nativeModules.core.notifyViewDidUpdate({
           contentEdited: update.docChanged,
           compositionEnded: editingState.compositionEnded,
           isDirty: isContentDirty(),
-          selectedLineColumn: lineColumnState.getInfo(),
+          selectedLineColumn: info,
         });
       };
 
@@ -239,13 +250,17 @@ export function observeChanges() {
   });
 }
 
+import { LineColumnInfo } from '../selection/types';
+
 const storage: {
   caretOffsetY: number | undefined;
+  lastLineColumn: LineColumnInfo | undefined;
   gutterUpdater: ReturnType<typeof setTimeout> | undefined;
   contentUpdater: ReturnType<typeof setTimeout> | undefined;
   lineColumnUpdater: ReturnType<typeof setTimeout> | undefined;
 } = {
   caretOffsetY: undefined,
+  lastLineColumn: undefined,
   gutterUpdater: undefined,
   contentUpdater: undefined,
   lineColumnUpdater: undefined,

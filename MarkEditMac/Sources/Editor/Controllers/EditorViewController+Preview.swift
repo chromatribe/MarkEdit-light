@@ -15,7 +15,7 @@ extension EditorViewController {
       return
     }
 
-    let previewer = Previewer(code: code, type: type)
+    previewer.update(code: code, type: type)
     presentAsPopover(contentViewController: previewer, rect: rect)
   }
 }

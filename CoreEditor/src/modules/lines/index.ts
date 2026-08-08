@@ -63,10 +63,21 @@ export function adjustGutterPositions(className: 'lineNumbers' | 'gutterHover' =
     return;
   }
 
-  const lineElements = document.querySelectorAll('.cm-line:has(.cm-md-header)');
-  lineElements.forEach(lineEl => {
+  const configFontSize = window.config.fontSize;
+
+  // Use visible lines instead of querySelectorAll to avoid scanning the entire DOM.
+  // CodeMirror virtualizes the DOM, so querySelectorAll would only return visible lines anyway,
+  // but iterating over known visible lines is more intentional and potentially faster.
+  const visibleLines = getVisibleLines();
+
+  visibleLines.forEach(line => {
+    const lineEl = getLineElement(line.from);
+    if (lineEl?.classList.contains('cm-md-header') !== true) {
+      return;
+    }
+
     const { fontSize } = getComputedStyle(lineEl);
-    if (almostEqual(getFontSizeValue(fontSize), window.config.fontSize)) {
+    if (almostEqual(getFontSizeValue(fontSize), configFontSize)) {
       return;
     }
 
