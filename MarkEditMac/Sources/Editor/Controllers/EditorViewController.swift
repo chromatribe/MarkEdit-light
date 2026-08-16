@@ -14,11 +14,7 @@ import Statistics
 import TextCompletion
 
 final class EditorViewController: NSViewController {
-  var hasFinishedLoading = false
-  var hasUnfinishedAnimations = false
-  var hasBeenEdited = false
-  var mouseExitedWindow = false
-  var nativeSearchQueryChanged = false
+  var state = EditorState()
   var bottomPanelHeight: Double = 0
   var initialContent: String?
   var webBackgroundColor = AppPreferences.Window.cachedBackgroundColor?.nsColor
@@ -33,7 +29,7 @@ final class EditorViewController: NSViewController {
 
   var editorText: String? {
     get async {
-      guard hasFinishedLoading else {
+      guard state.hasFinishedLoading else {
         return nil
       }
 
@@ -43,7 +39,7 @@ final class EditorViewController: NSViewController {
 
   var tableOfContents: [HeadingInfo]? {
     get async {
-      guard hasFinishedLoading else {
+      guard state.hasFinishedLoading else {
         return nil
       }
 
@@ -254,7 +250,7 @@ final class EditorViewController: NSViewController {
 
   override func viewDidLayout() {
     super.viewDidLayout()
-    guard !hasUnfinishedAnimations else {
+    guard !state.hasUnfinishedAnimations else {
       return
     }
 
@@ -299,7 +295,7 @@ final class EditorViewController: NSViewController {
 
 extension EditorViewController {
   func prepareInitialContent(_ text: String) {
-    if hasFinishedLoading {
+    if state.hasFinishedLoading {
       prependTextContent(text)
     } else {
       initialContent = text
@@ -323,7 +319,7 @@ extension EditorViewController {
   }
 
   func resetEditor() {
-    guard hasFinishedLoading, let textContent = document?.stringValue else {
+    guard state.hasFinishedLoading, let textContent = document?.stringValue else {
       return
     }
 
@@ -337,7 +333,7 @@ extension EditorViewController {
       }
     }
 
-    hasBeenEdited = false
+    state.hasBeenEdited = false
     setShowSelectionStatus(enabled: AppPreferences.Editor.showSelectionStatus)
   }
 
@@ -346,7 +342,7 @@ extension EditorViewController {
   }
 
   func handleFileURLChange() {
-    guard hasBeenEdited else {
+    guard state.hasBeenEdited else {
       return
     }
 

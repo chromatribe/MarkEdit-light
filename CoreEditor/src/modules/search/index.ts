@@ -244,8 +244,17 @@ function prepareNavigation(search: string) {
 
 function performFindCommand(command: Command, term: string, direction: 'forward' | 'backward') {
   prepareNavigation(term);
-  const matches = [...document.querySelectorAll('.cm-searchMatch')].filter(node => isElementVisible(node));
-  const index = matches.findIndex(node => node.classList.contains('cm-searchMatch-selected'));
+  const matches: Element[] = [];
+  let index = -1;
+  document.querySelectorAll('.cm-searchMatch').forEach(node => {
+    if (isElementVisible(node)) {
+      if (node.classList.contains('cm-searchMatch-selected')) {
+        index = matches.length;
+      }
+      matches.push(node);
+    }
+  });
+
   const boundary = direction === 'backward' ? 0 : (matches.length - 1);
   const result = command(window.editor);
 
