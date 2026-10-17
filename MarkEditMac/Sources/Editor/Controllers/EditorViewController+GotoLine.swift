@@ -36,6 +36,15 @@ extension EditorViewController {
     window.appearance = view.effectiveAppearance
     window.makeKeyAndOrderFront(sender)
   }
+  @objc func gotoHeader(_ sender: NSMenuItem) {
+    guard let headingInfo = sender.representedObject as? HeadingInfo else {
+      Logger.assertFail("Failed to get HeadingInfo from sender: \(sender)")
+      return
+    }
+
+    startTextEditing()
+    bridge.toc.gotoHeader(headingInfo: headingInfo)
+  }
 }
 
 // MARK: - Private
