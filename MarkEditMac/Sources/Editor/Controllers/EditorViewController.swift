@@ -28,6 +28,8 @@ final class EditorViewController: NSViewController {
   var safeAreaObservation: NSKeyValueObservation?
   var userDefinedMenuItems = [EditorMenuItem]()
 
+  lazy var toolbarManager = EditorToolbarManager(editorViewController: self)
+
   weak var presentedMenu: NSMenu?
   weak var presentedPopover: NSPopover?
 
