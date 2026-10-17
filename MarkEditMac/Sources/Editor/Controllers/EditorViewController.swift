@@ -81,6 +81,8 @@ final class EditorViewController: NSViewController {
     return findPanel.isFirstResponder || replacePanel.isFirstResponder
   }
 
+  private(set) lazy var toolbarManager = EditorToolbarManager(editorViewController: self)
+
   // Custom views to apply modern effects (either glass or blur) to the title bar
   let modernBackgroundView = NSView()
   let modernEffectView = AppDesign.modernEffectView.init()
