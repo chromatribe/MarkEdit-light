@@ -43,9 +43,14 @@ export function adjustActiveLineGutter() {
     return;
   }
 
-  const gutterElement = [...document.querySelectorAll('.cm-lineNumbers .cm-gutterElement')].find((element: Element) => {
-    return Number(element.textContent) === lineNumber;
-  }) as HTMLElement | null;
+  let gutterElement: HTMLElement | null = null;
+  const elements = document.querySelectorAll('.cm-lineNumbers .cm-gutterElement');
+  for (const element of elements) {
+    if (Number(element.textContent) === lineNumber) {
+      gutterElement = element as HTMLElement;
+      break;
+    }
+  }
 
   if (gutterElement !== null) {
     const height = lineElement.getBoundingClientRect().height;
@@ -95,9 +100,14 @@ function findGutter(elements: HTMLElement[], anchor: DOMRect) {
 }
 
 function queryGutters(selector: string) {
-  const elements = [...document.querySelectorAll(selector)] as HTMLElement[];
-  elements.forEach(element => element.style.paddingTop = '');
-  return elements;
+  const elements = document.querySelectorAll(selector);
+  const result: HTMLElement[] = [];
+  elements.forEach(element => {
+    const el = element as HTMLElement;
+    el.style.paddingTop = '';
+    result.push(el);
+  });
+  return result;
 }
 
 function adjustGutter(element: HTMLElement | undefined, targetFontSize: string) {
