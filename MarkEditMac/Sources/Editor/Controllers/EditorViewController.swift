@@ -93,6 +93,8 @@ final class EditorViewController: NSViewController {
     return anchor.constraint(equalToConstant: 0)
   }()
 
+  lazy var toolbarManager = EditorToolbarManager(editorViewController: self)
+
   private(set) lazy var findPanel = {
     let panel = EditorFindPanel()
     panel.delegate = self
