@@ -65,6 +65,8 @@ final class EditorViewController: NSViewController {
     webView: webView
   )
 
+  private(set) lazy var toolbarManager = EditorToolbarManager(editorViewController: self)
+
   var document: EditorDocument? {
     representedObject as? EditorDocument
   }
@@ -373,5 +375,27 @@ extension EditorViewController {
       html.replacingOccurrences(of: "\"{{USER_SETTINGS}}\"", with: AppRuntimeConfig.jsonLiteral),
       baseURL: EditorWebView.baseURL
     )
+  }
+}
+
+// MARK: - Toolbar Actions
+
+extension EditorViewController {
+  @objc func gotoHeader(_ sender: NSMenuItem) {
+    guard let headingInfo = sender.representedObject as? HeadingInfo else {
+      Logger.assertFail("Failed to get HeadingInfo from sender: \(sender)")
+      return
+    }
+
+    startTextEditing()
+    bridge.toc.gotoHeader(headingInfo: headingInfo)
+  }
+}
+
+// MARK: - NSToolbarItemValidation
+
+extension EditorViewController: NSToolbarItemValidation {
+  func validateToolbarItem(_ item: NSToolbarItem) -> Bool {
+    true
   }
 }
