@@ -57,7 +57,7 @@ extension EditorViewController {
 
 extension EditorViewController: NSMenuDelegate {
   func menuNeedsUpdate(_ menu: NSMenu) {
-    updateToolbarItemMenus(menu)
+    toolbarManager.updateToolbarItemMenus(menu)
     updateUserDefinedMenus(menu)
   }
 
@@ -455,7 +455,7 @@ private extension EditorViewController {
     // [macOS 14] +enableWindowReuse crash, DispatchQueue would not work
     RunLoop.main.perform {
       Task { @MainActor in
-        self.showTableOfContentsMenu()
+        self.toolbarManager.showTableOfContentsMenu()
       }
     }
   }
@@ -512,7 +512,7 @@ private extension EditorViewController {
   @IBAction func toggleStatistics(_ sender: Any?) {
     // To wait for the menu to reset its state
     DispatchQueue.main.async {
-      self.toggleStatisticsPopover(sourceView: self.statisticsSourceView)
+      self.toggleStatisticsPopover(sourceView: self.toolbarManager.statisticsSourceView)
     }
   }
 
