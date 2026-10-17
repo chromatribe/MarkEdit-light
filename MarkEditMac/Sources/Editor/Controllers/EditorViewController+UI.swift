@@ -122,7 +122,7 @@ extension EditorViewController {
   func configureToolbar() {
     let toolbar = NSToolbar(identifier: "EditorToolbar")
     toolbar.displayMode = .iconOnly
-    toolbar.delegate = self
+    toolbar.delegate = toolbarManager
     toolbar.allowsUserCustomization = true
     toolbar.autosavesConfiguration = true
 
@@ -418,7 +418,7 @@ extension EditorViewController {
     )
 
     toolbarItems?.forEach { toolbarItem in
-      guard let title = customItem(with: toolbarItem.itemIdentifier)?.menuName else {
+      guard let title = toolbarManager.customItem(with: toolbarItem.itemIdentifier)?.menuName else {
         return
       }
 
@@ -683,5 +683,27 @@ private extension EditorViewController {
     }
 
     return nil
+  }
+}
+
+// MARK: - NSToolbarItemValidation
+
+extension EditorViewController: NSToolbarItemValidation {
+  func validateToolbarItem(_ item: NSToolbarItem) -> Bool {
+    true
+  }
+}
+
+// MARK: - Actions
+
+extension EditorViewController {
+  @objc func gotoHeader(_ sender: NSMenuItem) {
+    guard let headingInfo = sender.representedObject as? HeadingInfo else {
+      Logger.assertFail("Failed to get HeadingInfo from sender: \(sender)")
+      return
+    }
+
+    startTextEditing()
+    bridge.toc.gotoHeader(headingInfo: headingInfo)
   }
 }
