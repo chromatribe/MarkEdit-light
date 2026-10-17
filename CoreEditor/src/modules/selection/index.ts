@@ -73,21 +73,21 @@ export function selectWholeLineIfNeeded(event: MouseEvent) {
     return;
   }
 
-  const gutterElements = [...target.querySelectorAll('.cm-gutterElement')];
+  const gutterElements = target.querySelectorAll('.cm-gutterElement');
   if (!isReleaseMode) {
     console.log(`Found ${gutterElements.length} gutter elements`);
   }
 
   // For a better experience of selecting multiple lines, ".cm-gutterElement" ignores user interactions,
   // we need to find the actual clicked gutter element manually.
-  const actualElement = gutterElements.find(element => {
+  let actualElement: HTMLElement | undefined;
+  for (const element of gutterElements) {
     const rect = element.getBoundingClientRect();
     if (rect.top < event.clientY && rect.bottom > event.clientY) {
-      return element;
+      actualElement = element as HTMLElement;
+      break;
     }
-
-    return undefined;
-  }) as HTMLElement | undefined;
+  }
 
   if (actualElement !== undefined) {
     selectWholeLineAt(Number(actualElement.textContent));
