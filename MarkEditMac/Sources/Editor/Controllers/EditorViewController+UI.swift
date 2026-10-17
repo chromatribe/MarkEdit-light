@@ -122,7 +122,7 @@ extension EditorViewController {
   func configureToolbar() {
     let toolbar = NSToolbar(identifier: "EditorToolbar")
     toolbar.displayMode = .iconOnly
-    toolbar.delegate = self
+    toolbar.delegate = toolbarManager
     toolbar.allowsUserCustomization = true
     toolbar.autosavesConfiguration = true
 
@@ -418,7 +418,7 @@ extension EditorViewController {
     )
 
     toolbarItems?.forEach { toolbarItem in
-      guard let title = customItem(with: toolbarItem.itemIdentifier)?.menuName else {
+      guard let title = toolbarManager.customItem(with: toolbarItem.itemIdentifier)?.menuName else {
         return
       }
 

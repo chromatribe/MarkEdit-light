@@ -455,9 +455,19 @@ private extension EditorViewController {
     // [macOS 14] +enableWindowReuse crash, DispatchQueue would not work
     RunLoop.main.perform {
       Task { @MainActor in
-        self.showTableOfContentsMenu()
+        self.toolbarManager.showTableOfContentsMenu()
       }
     }
+  }
+
+  @objc func gotoHeader(_ sender: NSMenuItem) {
+    guard let headingInfo = sender.representedObject as? HeadingInfo else {
+      Logger.assertFail("Failed to get HeadingInfo from sender: \(sender)")
+      return
+    }
+
+    startTextEditing()
+    bridge.toc.gotoHeader(headingInfo: headingInfo)
   }
 
   @IBAction func selectPreviousSection(_ sender: Any?) {
@@ -512,7 +522,7 @@ private extension EditorViewController {
   @IBAction func toggleStatistics(_ sender: Any?) {
     // To wait for the menu to reset its state
     DispatchQueue.main.async {
-      self.toggleStatisticsPopover(sourceView: self.statisticsSourceView)
+      self.toggleStatisticsPopover(sourceView: self.toolbarManager.statisticsSourceView)
     }
   }
 
