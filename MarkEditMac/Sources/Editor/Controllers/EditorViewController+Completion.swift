@@ -34,7 +34,9 @@ extension EditorViewController {
 
     if AppPreferences.Assistant.wordsInDocument {
       // Remove tokens if they are exactly the same as the typing prefix
-      completions.append(contentsOf: tokenizedWords.filter { $0 != prefix })
+      for word in tokenizedWords where word != prefix {
+        completions.append(word)
+      }
     }
 
     if AppPreferences.Assistant.standardWords {

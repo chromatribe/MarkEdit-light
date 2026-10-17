@@ -78,11 +78,7 @@ private extension AppDelegate {
     }
 
     // Basically, we wouldn't expect to see "MarkEdit.app"
-    let appURLs = NSWorkspace.shared.urlsForApplications(toOpen: fileURL).filter {
-      $0.lastPathComponent != Bundle.main.bundleURL.lastPathComponent
-    }
-
-    appURLs.forEach { appURL in
+    for appURL in NSWorkspace.shared.urlsForApplications(toOpen: fileURL) where appURL.lastPathComponent != Bundle.main.bundleURL.lastPathComponent {
       let item = openFileInMenu?.addItem(withTitle: appURL.localizedName) {
         NSWorkspace.shared.open(
           [fileURL],

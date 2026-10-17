@@ -111,9 +111,9 @@ private extension EditorFindPanel {
   }
 
   func updateIconTintColor() {
-    let shouldTint = (searchField.searchMenuTemplate?.items.filter {
-      Option.allCases.map { $0.rawValue }.contains($0.tag)
-    })?.contains { $0.state == .on } ?? false
+    let shouldTint = searchField.searchMenuTemplate?.items.contains { item in
+      item.state == .on && Option.allCases.contains { $0.rawValue == item.tag }
+    } ?? false
 
     let tintColor: NSColor? = shouldTint ? .controlAccentColor : nil
     searchField.setSearchIconColor(tintColor)

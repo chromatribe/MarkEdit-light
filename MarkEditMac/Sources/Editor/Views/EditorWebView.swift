@@ -82,28 +82,28 @@ final class EditorWebView: WKWebView {
       return super.willOpenMenu(menu, with: event)
     }
 
-    menu.items = menu.items.filter { item in
+    menu.items.removeAll { item in
       // Remove "Download Image"
       if item.tag == WKContextMenuItemTag.downloadImage.rawValue {
-        return false
+        return true
       }
 
       // Remove "Reload"
       if item.tag == WKContextMenuItemTag.reload.rawValue {
-        return false
+        return true
       }
 
       // Remove "Copy Link with Highlight"
       if item.tag == WKContextMenuItemTag.copyLinkWithHighlight.rawValue {
-        return false
+        return true
       }
 
       // Remove "Font", "Paragraph Direction", "Selection Direction"
       if item.submenuContains(anyOf: .showFonts, .defaultDirection, .textDirectionDefault) {
-        return false
+        return true
       }
 
-      return true
+      return false
     }
 
     // Operations like select all in selection, replace all in selection, etc

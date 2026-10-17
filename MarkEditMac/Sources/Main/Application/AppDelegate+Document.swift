@@ -81,22 +81,20 @@ extension AppDelegate {
       window.orderOut(nil)
     }
 
-    let windows = NSApp.windows.filter {
-      $0 is EditorWindow
-    }
+    let editorWindows = NSApp.windows.compactMap { $0 as? EditorWindow }
 
-    if windows.isEmpty {
+    if editorWindows.isEmpty {
       // Open a new window if we don't have any editor windows
       openOrCreateDocument(sender: NSApp)
-    } else if (windows.contains { $0.isKeyWindow }) {
+    } else if (editorWindows.contains { $0.isKeyWindow }) {
       // Hide the app if there was already a key editor window
       NSApp.hide(nil)
     } else {
       // Ensure one editor window is key and ordered front, if exists, called after NSApp.activate
       DispatchQueue.main.asyncAfter(deadline: .now() + 0.02) {
-        let windows = NSApp.windows.filter { $0 is EditorWindow }
-        if windows.allSatisfy({ !$0.isKeyWindow }) {
-          windows.first?.makeKeyAndOrderFront(nil)
+        let editorWindows = NSApp.windows.compactMap { $0 as? EditorWindow }
+        if editorWindows.allSatisfy({ !$0.isKeyWindow }) {
+          editorWindows.first?.makeKeyAndOrderFront(nil)
         }
       }
     }

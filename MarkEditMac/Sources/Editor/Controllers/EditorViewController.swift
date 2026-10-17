@@ -31,6 +31,8 @@ final class EditorViewController: NSViewController {
   weak var presentedMenu: NSMenu?
   weak var presentedPopover: NSPopover?
 
+  lazy var toolbarManager = EditorToolbarManager(editorViewController: self)
+
   var editorText: String? {
     get async {
       guard hasFinishedLoading else {

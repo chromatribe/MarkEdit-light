@@ -39,6 +39,10 @@ extension NSDocumentController {
 
 private extension NSDocumentController {
   var outdatedDocuments: [EditorDocument] {
-    editorDocuments.filter { $0.isOutdated }
+    var result = [EditorDocument]()
+    for document in editorDocuments where document.isOutdated {
+      result.append(document)
+    }
+    return result
   }
 }
