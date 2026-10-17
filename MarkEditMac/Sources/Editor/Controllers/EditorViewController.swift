@@ -65,6 +65,12 @@ final class EditorViewController: NSViewController {
     webView: webView
   )
 
+  private(set) lazy var toolbarManager: EditorToolbarManager = {
+    let manager = EditorToolbarManager()
+    manager.editorViewController = self
+    return manager
+  }()
+
   var document: EditorDocument? {
     representedObject as? EditorDocument
   }
